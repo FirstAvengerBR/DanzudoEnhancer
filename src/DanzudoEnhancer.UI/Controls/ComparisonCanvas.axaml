@@ -1,0 +1,157 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="640"
+             x:Class="DanzudoEnhancer.UI.Controls.ComparisonCanvas">
+
+    <Grid Name="RootViewport"
+          Background="{StaticResource BgBase}"
+          ClipToBounds="True"
+          PointerWheelChanged="OnPointerWheelChanged"
+          PointerPressed="OnViewportPointerPressed"
+          PointerMoved="OnViewportPointerMoved"
+          PointerReleased="OnViewportPointerReleased"
+          PointerCaptureLost="OnViewportPointerCaptureLost"
+          DoubleTapped="OnViewportDoubleTapped">
+
+        <!-- 1. MODO PRINCIPAL (Divisão, Único + Espaço, Diferença, Profundidade) -->
+        <Border Name="SingleViewportBorder"
+                Background="{StaticResource BgBase}"
+                ClipToBounds="True">
+            <Grid Name="CanvasGrid" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Image Name="EnhancedImage"
+                       Stretch="Fill"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <Image Name="OriginalImage"
+                       Stretch="Fill"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <Image Name="OverlayImage"
+                       Stretch="Fill"
+                       IsVisible="False"
+                       RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Grid>
+        </Border>
+
+        <!-- 2. MODO LADO A LADO SINCRONIZADO -->
+        <Grid Name="SideBySideContainer"
+              ColumnDefinitions="*,2,*"
+              IsVisible="False"
+              Background="{StaticResource BgBase}">
+            <Border Grid.Column="0" Name="LeftSideViewport" Background="{StaticResource BgBase}" ClipToBounds="True">
+                <Grid Name="SideLeftGrid" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Name="SideOriginalImage"
+                           Stretch="Fill"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                </Grid>
+            </Border>
+
+            <Rectangle Grid.Column="1" Fill="{StaticResource BorderStrong}" />
+
+            <Border Grid.Column="2" Name="RightSideViewport" Background="{StaticResource BgBase}" ClipToBounds="True">
+                <Grid Name="SideRightGrid" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image Name="SideEnhancedImage"
+                           Stretch="Fill"
+                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 3. LINHA DIVISÓRIA 1:1 (FORA DO SCALETRANSFORM — NUNCA ESCALA COM ZOOM) -->
+        <Canvas Name="DividerOverlayCanvas" IsHitTestVisible="False" IsVisible="False">
+            <Rectangle Name="DividerLine"
+                       Width="2"
+                       Fill="{StaticResource AccentPrimary}"
+                       Canvas.Left="0" Canvas.Top="0" />
+            <Border Name="DividerThumb"
+                    Width="34" Height="34"
+                    CornerRadius="17"
+                    Background="#E61B1F27"
+                    BorderBrush="{StaticResource AccentPrimary}"
+                    BorderThickness="2"
+                    BoxShadow="0 4 12 #90000000">
+                <Path Fill="#F3F4F6"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Data="M-6,0 L-2,-4 L-2,4 Z M6,0 L2,-4 L2,4 Z M-1,-6 L1,-6 L1,6 L-1,6 Z" />
+            </Border>
+        </Canvas>
+
+        <!-- 4. SELOS DE IDENTIFICAÇÃO -->
+        <Border Name="LeftBadge"
+                Background="{StaticResource BgOverlay}"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,4"
+                Margin="14,14,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                IsHitTestVisible="False"
+                IsVisible="False">
+            <TextBlock Name="LeftBadgeText"
+                       Text="ORIGINAL (ANTES)"
+                       FontSize="10"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimary}"
+                       LetterSpacing="0.8" />
+        </Border>
+
+        <Border Name="RightBadge"
+                Background="{StaticResource BgOverlay}"
+                BorderBrush="{StaticResource BorderSubtle}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="10,4"
+                Margin="0,14,14,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                IsHitTestVisible="False"
+                IsVisible="False">
+            <TextBlock Name="RightBadgeText"
+                       Text="APRIMORADO (DEPOIS)"
+                       FontSize="10"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource AccentCyan}"
+                       LetterSpacing="0.8" />
+        </Border>
+
+        <!-- 5. BARRA FLUTUANTE DE ZOOM E DICAS (CENTRO INFERIOR) -->
+        <Border Background="{StaticResource BgOverlay}"
+                CornerRadius="20"
+                Padding="8,4"
+                Margin="0,0,0,14"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                BorderBrush="{StaticResource BorderStrong}"
+                BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Content="-" Width="26" Height="26" CornerRadius="13"
+                        Classes="ghost" Padding="0"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Click="OnZoomOutClicked" ToolTip.Tip="Diminuir Zoom" />
+
+                <TextBlock Name="ZoomLabel" Text="100%" VerticalAlignment="Center"
+                           FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"
+                           Width="48" TextAlignment="Center" />
+
+                <Button Content="+" Width="26" Height="26" CornerRadius="13"
+                        Classes="ghost" Padding="0"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Click="OnZoomInClicked" ToolTip.Tip="Aumentar Zoom" />
+
+                <Rectangle Width="1" Height="14" Fill="{StaticResource BorderStrong}" Margin="2,0" />
+
+                <Button Content="Ajustar" Height="26" CornerRadius="13" Padding="10,0"
+                        Classes="secondary" FontSize="11"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Click="OnZoomFitClicked" ToolTip.Tip="Ajustar à Janela (0 ou F)" />
+
+                <Button Content="100%" Height="26" CornerRadius="13" Padding="10,0"
+                        Classes="secondary" FontSize="11"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        Click="OnZoom100Clicked" ToolTip.Tip="Escala Real 1:1 (Ctrl+1)" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

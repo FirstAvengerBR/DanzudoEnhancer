@@ -1,0 +1,16 @@
+# DanzudoEnhancer — Dependências Python do Worker CUDA + Spandrel
+#
+# Instale o PyTorch CUDA separadamente de acordo com sua GPU antes de instalar este arquivo,
+# ou execute o script pronto: setup_python_venv.bat
+#
+#   RTX 50 (Blackwell / CUDA 13.0):
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+#
+#   RTX 20 / 30 / 40 (CUDA 12.6):
+#     pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+
+spandrel>=0.4.2
+opencv-python-headless>=4.10.0
+numpy>=2.0.0
+safetensors>=0.4.5
+pillow>=10.0.0

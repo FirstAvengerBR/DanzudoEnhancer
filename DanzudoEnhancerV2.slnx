@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DanzudoEnhancer.Core/DanzudoEnhancer.Core.csproj" />
+    <Project Path="src/DanzudoEnhancer.UI/DanzudoEnhancer.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DanzudoEnhancer.Tests/DanzudoEnhancer.Tests.csproj" />
+  </Folder>
+</Solution>

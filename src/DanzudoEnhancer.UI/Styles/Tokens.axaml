@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Surfaces (Obsidian / Graphite Dark Studio Palette — Clear Elevation Hierarchy) -->
+    <SolidColorBrush x:Key="BgBase" Color="#0B0D12" />
+    <SolidColorBrush x:Key="BgSurface" Color="#12151C" />
+    <SolidColorBrush x:Key="BgElevated" Color="#181C25" />
+    <SolidColorBrush x:Key="BgControl" Color="#1F2532" />
+    <SolidColorBrush x:Key="BgControlHover" Color="#283042" />
+    <SolidColorBrush x:Key="BgOverlay" Color="#E0141821" />
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="BorderSubtle" Color="#232936" />
+    <SolidColorBrush x:Key="BorderStrong" Color="#343E52" />
+
+    <!-- Accents -->
+    <SolidColorBrush x:Key="AccentPrimary" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentHover" Color="#1D4ED8" />
+    <SolidColorBrush x:Key="AccentCyan" Color="#38BDF8" />
+    <SolidColorBrush x:Key="AccentViolet" Color="#A78BFA" />
+    <SolidColorBrush x:Key="AccentPink" Color="#F472B6" />
+    <SolidColorBrush x:Key="AccentEmerald" Color="#10B981" />
+    <SolidColorBrush x:Key="AccentAmber" Color="#F59E0B" />
+    <SolidColorBrush x:Key="AccentRose" Color="#EF4444" />
+
+    <!-- Active Preset Highlight & Studio Gradients -->
+    <SolidColorBrush x:Key="PresetActiveBg" Color="#152842" />
+    <SolidColorBrush x:Key="PresetActiveBorder" Color="#38BDF8" />
+
+    <LinearGradientBrush x:Key="AccentPrimaryGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#3B82F6" Offset="0" />
+        <GradientStop Color="#2563EB" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="AccentPrimaryHoverGradient" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Color="#2563EB" Offset="0" />
+        <GradientStop Color="#1D4ED8" Offset="1" />
+    </LinearGradientBrush>
+
+    <RadialGradientBrush x:Key="CanvasVignetteBrush"
+                         Center="50%,50%"
+                         GradientOrigin="50%,50%"
+                         RadiusX="70%"
+                         RadiusY="70%">
+        <GradientStop Color="#131823" Offset="0" />
+        <GradientStop Color="#090B10" Offset="1" />
+    </RadialGradientBrush>
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#F3F4F6" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#9CA3AF" />
+    <SolidColorBrush x:Key="TextMuted" Color="#6B7280" />
+</ResourceDictionary>

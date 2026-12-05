@@ -1,0 +1,42 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+/dist/
+.vs/
+.idea/
+*.user
+*.suo
+*.cache
+TestResults/
+BenchmarkDotNet.Artifacts/
+
+# AI Models, Runtimes, Tools, Outputs & Large Binaries (root-anchored to not ignore Core/Models/)
+/assets/
+/models/
+/cache/
+/runtime/
+/output/
+/tools/
+/logs/
+/gfpgan/weights/*.pth
+*.pth
+*.pt
+*.safetensors
+*.onnx
+*.engine
+*.plan
+*.bin
+*.param
+*.tmp
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+Thumbs.db
+.DS_Store

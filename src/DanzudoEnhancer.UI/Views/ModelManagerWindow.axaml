@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DanzudoEnhancer.UI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="660"
+        x:Class="DanzudoEnhancer.UI.Views.ModelManagerWindow"
+        x:DataType="vm:ModelManagerViewModel"
+        Title="Central de Modelos de IA — DanzudoEnhancer"
+        Icon="/Assets/danzudo-enhancer.ico"
+        Width="920" Height="680"
+        MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBase}"
+        Foreground="{StaticResource TextPrimary}">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <!-- Cabeçalho -->
+        <Border Grid.Row="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="18,14">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconLayers}" Width="18" Height="18" Foreground="{StaticResource AccentCyan}" />
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="CENTRAL DE MODELOS DE IA" FontSize="14" FontWeight="Bold" LetterSpacing="0.5" />
+                        <TextBlock Text="Baixe, verifique (SHA-256) e gerencie pesos otimizados para CUDA (RTX) e ONNX"
+                                   FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="secondary" Content="Atualizar Status" Command="{Binding RefreshStatusCommand}" FontSize="11" />
+                    <Button Classes="secondary" Command="{Binding UnloadVramCommand}" FontSize="11" Foreground="{StaticResource AccentAmber}" Content="Liberar VRAM" />
+                    <Button Classes="secondary" Content="Abrir Pasta" Command="{Binding OpenModelsFolderCommand}" FontSize="11" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Banner de Status do Motor CUDA -->
+        <Border Grid.Row="1" Background="#101B29" BorderBrush="#1E3A5F" BorderThickness="1"
+                CornerRadius="8" Padding="14,10" Margin="18,14,18,10">
+            <StackPanel Spacing="3">
+                <TextBlock Text="{Binding WorkerStatusText}" FontSize="12" FontWeight="SemiBold" Foreground="#34D399" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ModelsDirectoryPath, StringFormat=Pasta de modelos: {0}}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Border>
+
+        <!-- Lista de Modelos -->
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+            <ItemsControl ItemsSource="{Binding Models}" Margin="18,4,14,22">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ModelItemViewModel">
+                        <Border Classes="card" Padding="14,12">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+
+                                <!-- Título e Badges -->
+                                <WrapPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Margin="0,0,8,4" />
+                                    <Border Background="#1B283C" CornerRadius="5" Padding="6,2" Margin="0,0,6,4" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding CategoryLabel}" FontSize="10" Foreground="{StaticResource AccentCyan}" FontWeight="SemiBold" />
+                                    </Border>
+                                    <Border Background="{StaticResource BgControl}" CornerRadius="5" Padding="6,2" Margin="0,0,6,4" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Architecture}" FontSize="10" Foreground="{StaticResource TextSecondary}" FontWeight="SemiBold" />
+                                    </Border>
+                                    <Border Background="#0E2A1E" BorderBrush="#059669" BorderThickness="1" CornerRadius="5" Padding="6,1" Margin="0,0,0,4" IsVisible="{Binding IsInstalled}" VerticalAlignment="Center">
+                                        <TextBlock Text="Instalado" FontSize="10" Foreground="#34D399" FontWeight="Bold" />
+                                    </Border>
+                                </WrapPanel>
+
+                                <!-- Ações -->
+                                <StackPanel Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="14,0,0,0">
+                                    <Button Classes="primary" Content="Baixar Modelo" FontSize="11"
+                                            Command="{Binding DownloadCommand}"
+                                            IsVisible="{Binding CanDownload}" />
+
+                                    <Button Classes="danger" Content="Cancelar" FontSize="11"
+                                            Command="{Binding CancelDownloadCommand}"
+                                            IsVisible="{Binding IsDownloading}" />
+
+                                    <Button Classes="danger" Content="Remover" FontSize="11"
+                                            Command="{Binding DeleteCommand}"
+                                            IsVisible="{Binding IsInstalled}" />
+                                </StackPanel>
+
+                                <!-- Descrição e Requisitos -->
+                                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5" Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <TextBlock Text="{Binding SizeText}" FontSize="11" FontFamily="Consolas, monospace" Foreground="{StaticResource TextPrimary}" />
+                                        <TextBlock Text="{Binding VramText}" FontSize="11" FontFamily="Consolas, monospace" Foreground="{StaticResource AccentViolet}" />
+                                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Barra de Download -->
+                                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,8,0,0" Spacing="4"
+                                            IsVisible="{Binding IsDownloading}">
+                                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding DownloadProgress}" Height="6" CornerRadius="3" Foreground="{StaticResource AccentPrimary}" Background="{StaticResource BgControl}" />
+                                    <TextBlock Text="{Binding DownloadStatusText}" FontSize="11" Foreground="{StaticResource AccentCyan}" />
+                                </StackPanel>
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Rodapé -->
+        <Border Grid.Row="3" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="18,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="Dica: downloads interrompidos são retomados automaticamente com verificação SHA-256."
+                           FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="secondary" Content="Fechar" Click="OnCloseClick" Padding="18,7" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

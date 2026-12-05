@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Monochrome 24x24 Studio Vector Icons (Zero Emojis) -->
+    <StreamGeometry x:Key="IconFolderOpen">M3,6 A2,2 0 0,1 5,4 H9.6 L11.6,6 H19 A2,2 0 0,1 21,8 V18 A2,2 0 0,1 19,20 H5 A2,2 0 0,1 3,18 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPlay">M8,5.14 V19.14 L19,12.14 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPause">M6,5 H10 V19 H6 Z M14,5 H18 V19 H14 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconStop">M6,6 H18 V18 H6 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconClose">M18.3,5.71 L12,12 L18.3,18.29 L16.89,19.71 L10.59,13.41 L4.29,19.71 L2.88,18.29 L9.18,12 L2.88,5.71 L4.29,4.29 L10.59,10.59 L16.89,4.29 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSparkles">M12,2 L14.2,8.4 L20.5,10.5 L14.2,12.6 L12,19 L9.8,12.6 L3.5,10.5 L9.8,8.4 Z M19,15 L20,17.5 L22.5,18.5 L20,19.5 L19,22 L18,19.5 L15.5,18.5 L18,17.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconCpuGpu">M7,7 H17 V17 H7 Z M9,9 V15 H15 V9 Z M9,2 H11 V5 H9 Z M13,2 H15 V5 H13 Z M9,19 H11 V22 H9 Z M13,19 H15 V22 H13 Z M2,9 H5 V11 H2 Z M2,13 H5 V15 H2 Z M19,9 H22 V11 H19 Z M19,13 H22 V15 H19 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSliders">M4,6 H10 V8 H4 Z M14,6 H20 V8 H14 Z M10,4 H14 V10 H10 Z M4,16 H8 V18 H4 Z M12,16 H20 V18 H12 Z M8,14 H12 V20 H8 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconLayers">M12,2 L2,7 L12,12 L22,7 Z M2,12 L12,17 L22,12 L20,11 L12,15 L4,11 Z M2,17 L12,22 L22,17 L20,16 L12,20 L4,16 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconUndo">M9,7 L4,12 L9,17 V13.5 H15 A4,4 0 0,1 19,17.5 V19 H21 V17.5 A6,6 0 0,0 15,11.5 H9 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconRedo">M15,7 L20,12 L15,17 V13.5 H9 A4,4 0 0,0 5,17.5 V19 H3 V17.5 A6,6 0 0,1 9,11.5 H15 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSettings">M12,8 A4,4 0 1,0 12,16 A4,4 0 1,0 12,8 Z M19.4,13 A7.5,7.5 0 0,0 19.4,11 L21.5,9.4 L19.5,6 L17,7 A7.4,7.4 0 0,0 15.2,6 L14.8,3.3 H10.8 L10.4,6 A7.4,7.4 0 0,0 8.6,7 L6.1,6 L4.1,9.4 L6.2,11 A7.5,7.5 0 0,0 6.2,13 L4.1,14.6 L6.1,18 L8.6,17 A7.4,7.4 0 0,0 10.4,18 L10.8,20.7 H14.8 L15.2,18 A7.4,7.4 0 0,0 17,17 L19.5,18 L21.5,14.6 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconQueue">M4,6 H20 V8 H4 Z M4,11 H20 V13 H4 Z M4,16 H14 V18 H4 Z M17,15 L21,17.5 L17,20 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconTerminal">M3,5 H21 V19 H3 Z M5,7 V17 H19 V7 Z M7,9.5 L10.5,12 L7,14.5 L8.2,15.8 L13,12 L8.2,8.2 Z M12.5,14 H17 V15.5 H12.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconReset">M12,5 A7,7 0 1,1 5.6,15 H3.4 A9,9 0 1,0 12,3 V0 L7.5,4 L12,8 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSave">M5,3 H17 L21,7 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 V5 A2,2 0 0,1 5,3 Z M7,5 V10 H15 V5 Z M7,14 V19 H17 V14 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconTrash">M6,7 H18 L17,20 A2,2 0 0,1 15,22 H9 A2,2 0 0,1 7,20 Z M9,4 H15 L16,6 H20 V8 H4 V6 H8 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSplit">M3,4 H10 V20 H3 Z M14,4 H21 V20 H14 Z M11,2 H13 V22 H11 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconSideBySide">M2,5 H11 V19 H2 Z M4,7 V17 H9 V7 Z M13,5 H22 V19 H13 Z M15,7 V17 H20 V7 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconEye">M12,5 C6.5,5 2.2,8.4 1,12 C2.2,15.6 6.5,19 12,19 C17.5,19 21.8,15.6 23,12 C21.8,8.4 17.5,5 12,5 Z M12,16 A4,4 0 1,1 12,8 A4,4 0 1,1 12,16 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconDiff">M4,4 H14 V14 H4 Z M10,10 H20 V20 H10 Z M10,10 V14 H14 V10 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconDepth">M12,3 A9,9 0 1,0 12,21 A9,9 0 1,0 12,3 Z M12,7 A5,5 0 1,1 12,17 A5,5 0 1,1 12,7 Z M12,10 A2,2 0 1,0 12,14 A2,2 0 1,0 12,10 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconScissors">M7,7 A2.5,2.5 0 1,1 7,12 A2.5,2.5 0 1,1 7,7 Z M7,14 A2.5,2.5 0 1,1 7,19 A2.5,2.5 0 1,1 7,14 Z M9.5,11.5 L20,5 L21,6.5 L12.5,12.5 L21,18.5 L20,20 L9.5,14 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconFolderExplorer">M14,3 H21 V10 H19 V6.4 L11.7,13.7 L10.3,12.3 L17.6,5 H14 Z M5,5 H11 V7 H7 V17 H17 V13 H19 V19 H5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconRefresh">M17.65,6.35 A7.95,7.95 0 0,0 12,4 A8,8 0 1,0 19.73,14 H17.65 A6,6 0 1,1 12,6 C13.66,6 15.14,6.69 16.22,7.78 L13,11 H20 V4 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconFilm">M4,4 H20 V20 H4 Z M6,6 V8 H8 V6 Z M6,11 V13 H8 V11 Z M6,16 V18 H8 V16 Z M16,6 V8 H18 V6 Z M16,11 V13 H18 V11 Z M16,16 V18 H18 V16 Z M10,6 V18 H14 V6 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconPlus">M11,5 H13 V11 H19 V13 H13 V19 H11 V13 H5 V11 H11 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronLeft">M15,6 L9,12 L15,18 L13.5,19.5 L6,12 L13.5,4.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronRight">M9,6 L15,12 L9,18 L10.5,19.5 L18,12 L10.5,4.5 Z</StreamGeometry>
+</ResourceDictionary>

@@ -1,0 +1,1016 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DanzudoEnhancer.UI.ViewModels"
+        xmlns:controls="using:DanzudoEnhancer.UI.Controls"
+        xmlns:helpers="using:DanzudoEnhancer.UI.Helpers"
+        xmlns:models="using:DanzudoEnhancer.Core.Models"
+        xmlns:diag="using:DanzudoEnhancer.Core.Diagnostics"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1480" d:DesignHeight="900"
+        x:Class="DanzudoEnhancer.UI.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="DanzudoEnhancer — Estúdio de Fotos e Vídeos com IA"
+        Icon="/Assets/danzudo-enhancer.ico"
+        Width="1480" Height="900"
+        MinWidth="1120" MinHeight="680"
+        Background="{StaticResource BgBase}"
+        Foreground="{StaticResource TextPrimary}"
+        DragDrop.AllowDrop="True">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" DragDrop.AllowDrop="True">
+
+        <!-- 1. BARRA SUPERIOR DO ESTÚDIO -->
+        <Border Grid.Row="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="14,8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- Marca + Ações de Arquivo e Histórico -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                    <Image Source="/Assets/danzudo-enhancer.png" Width="32" Height="32"
+                           RenderOptions.BitmapInterpolationMode="HighQuality"
+                           VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="DANZUDO ENHANCER" FontWeight="Bold" FontSize="13" LetterSpacing="0.8" />
+                        <TextBlock Text="{Binding MediaInfoText}" FontSize="10" Foreground="{StaticResource TextSecondary}" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <Button Classes="primary" Click="OnOpenFileClick" IsEnabled="{Binding !IsProcessing}"
+                            ToolTip.Tip="Abrir fotos ou vídeos (Ctrl+O) — suporta múltiplos arquivos e pastas">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconFolderOpen}" Width="14" Height="14" />
+                            <TextBlock Text="Abrir" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="secondary" Click="OnRunAiRoiPreviewClick"
+                            IsVisible="{Binding HasMedia}" IsEnabled="{Binding !IsProcessing}"
+                            ToolTip.Tip="Prévia IA em resolução nativa 1:1 na área visível (F5)">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconSparkles}" Width="14" Height="14" Foreground="{StaticResource AccentCyan}" />
+                            <TextBlock Text="Prévia IA 1:1" FontSize="12" Foreground="{StaticResource AccentCyan}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Border Background="{StaticResource BgControl}" CornerRadius="6" Padding="2" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button Classes="icon-btn" Command="{Binding Inspector.UndoCommand}" IsEnabled="{Binding Inspector.CanUndo}"
+                                    ToolTip.Tip="Desfazer (Ctrl+Z)">
+                                <PathIcon Data="{StaticResource IconUndo}" Width="14" Height="14" />
+                            </Button>
+                            <Button Classes="icon-btn" Command="{Binding Inspector.RedoCommand}" IsEnabled="{Binding Inspector.CanRedo}"
+                                    ToolTip.Tip="Refazer (Ctrl+Y)">
+                                <PathIcon Data="{StaticResource IconRedo}" Width="14" Height="14" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Classes="danger" Command="{Binding RemoveMediaCommand}"
+                            IsVisible="{Binding HasMedia}" IsEnabled="{Binding !IsProcessing}"
+                            ToolTip.Tip="Remover mídia atual">
+                        <PathIcon Data="{StaticResource IconClose}" Width="13" Height="13" />
+                    </Button>
+                </StackPanel>
+
+                <!-- Seletor de 5 Modos de Comparação do Visualizador -->
+                <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="{StaticResource BgControl}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                        CornerRadius="7" Padding="3" IsVisible="{Binding HasMedia}">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Button Classes="tool" Classes.active="{Binding Canvas.IsSplitMode}"
+                                Command="{Binding Canvas.SetSplitModeCommand}" ToolTip.Tip="Divisão Interativa (Tecla 1)">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconSplit}" Width="13" Height="13" />
+                                <TextBlock Text="Divisão" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tool" Classes.active="{Binding Canvas.IsSideBySideMode}"
+                                Command="{Binding Canvas.SetSideBySideModeCommand}" ToolTip.Tip="Lado a Lado Sincronizado (Tecla 2)">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconSideBySide}" Width="13" Height="13" />
+                                <TextBlock Text="Lado a Lado" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tool" Classes.active="{Binding Canvas.IsSingleMode}"
+                                Command="{Binding Canvas.SetSingleModeCommand}" ToolTip.Tip="Único — Segure Espaço p/ Original (Tecla 3)">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconEye}" Width="13" Height="13" />
+                                <TextBlock Text="Único" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tool" Classes.active="{Binding Canvas.IsDiffMode}"
+                                Command="{Binding Canvas.SetDiffModeCommand}" ToolTip.Tip="Mapa de Diferença 4X (Tecla 4)">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconDiff}" Width="13" Height="13" />
+                                <TextBlock Text="Diferença" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="tool" Classes.active="{Binding Canvas.IsDepthOverlayMode}"
+                                Command="{Binding Canvas.SetDepthOverlayModeCommand}" ToolTip.Tip="Mapa de Profundidade IA (Tecla 5)">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <PathIcon Data="{StaticResource IconDepth}" Width="13" Height="13" />
+                                <TextBlock Text="Profundidade" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Fila, Modelos, Configurações e Telemetria NVML ao Vivo -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+                    <Button Classes="secondary" Command="{Binding Queue.ToggleQueuePanelCommand}"
+                            ToolTip.Tip="Mostrar ou ocultar painel da fila de lote">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconQueue}" Width="13" Height="13" />
+                            <TextBlock Text="{Binding Queue.QueueSummaryText}" FontSize="11" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="secondary" Click="OnOpenModelManagerClick" IsEnabled="{Binding !IsProcessing}"
+                            ToolTip.Tip="Central de Modelos de IA (CUDA RTX / ONNX / RIFE)">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconLayers}" Width="13" Height="13" />
+                            <TextBlock Text="Modelos" FontSize="11" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="secondary" Click="OnOpenSettingsClick" IsEnabled="{Binding !IsProcessing}"
+                            ToolTip.Tip="Configurações do Estúdio (VRAM, Precisão, Diretórios)">
+                        <PathIcon Data="{StaticResource IconSettings}" Width="14" Height="14" />
+                    </Button>
+
+                    <Border Background="#0D221A" BorderBrush="#059669" BorderThickness="1" CornerRadius="7" Padding="10,4"
+                            ToolTip.Tip="{Binding Telemetry.HardwareTooltip}">
+                        <StackPanel Spacing="3">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" Fill="{StaticResource AccentEmerald}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Telemetry.GpuSummaryBadge}" FontSize="11" FontWeight="SemiBold"
+                                           FontFamily="Consolas, monospace"
+                                           Foreground="#34D399" />
+                            </StackPanel>
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Telemetry.VramUsagePercent}"
+                                         Height="2" CornerRadius="1"
+                                         Foreground="{StaticResource AccentEmerald}" Background="#17382B"
+                                         IsVisible="{Binding Telemetry.IsNvmlAvailable}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 2. BARRA DE PREDEFINIÇÕES (NATIVAS + PERSONALIZADAS JSON) -->
+        <Border Grid.Row="1" Background="#141821" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="14,7">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <!-- Filtros de Presets -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                    <Button Classes="tool" Classes.active="{Binding Presets.IsFilterAll}" Content="Todos" Command="{Binding Presets.SetFilterAllCommand}" />
+                    <Button Classes="tool" Classes.active="{Binding Presets.IsFilterPhoto}" Content="Fotos" Command="{Binding Presets.SetFilterPhotoCommand}" />
+                    <Button Classes="tool" Classes.active="{Binding Presets.IsFilterVideo}" Content="Vídeos" Command="{Binding Presets.SetFilterVideoCommand}" />
+                    <Button Classes="tool" Classes.active="{Binding Presets.IsFilterCustom}" Content="Meus" Command="{Binding Presets.SetFilterCustomCommand}" />
+                </StackPanel>
+
+                <Rectangle Grid.Column="1" Width="1" Height="18" Fill="{StaticResource BorderStrong}" Margin="10,0" VerticalAlignment="Center" />
+
+                <!-- Chips roláveis com destaque ativo -->
+                <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Presets.VisiblePresets}" Margin="0,0,8,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PresetChipItem">
+                                <Border Classes="preset-chip" Classes.preset-active="{Binding IsSelected}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Classes="ghost" Padding="10,4" CornerRadius="14" Command="{Binding ApplyCommand}" ToolTip.Tip="{Binding Description}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Ellipse Width="6" Height="6" Fill="{StaticResource AccentCyan}"
+                                                         IsVisible="{Binding IsSelected}" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding DisplayLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Classes="ghost" Padding="4,4,8,4" IsVisible="{Binding IsCustom}" Command="{Binding DeleteCommand}"
+                                                ToolTip.Tip="Excluir predefinição personalizada">
+                                            <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" Foreground="{StaticResource AccentRose}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Salvar Novo Preset -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Presets.IsSaveBoxVisible}">
+                        <TextBox Text="{Binding Presets.NewPresetName}" PlaceholderText="Nome do preset..." Width="140" FontSize="11" Padding="6,4" />
+                        <Button Classes="primary" Padding="10,4" Command="{Binding Presets.SaveCustomPresetCommand}" Content="Salvar" FontSize="11" />
+                    </StackPanel>
+                    <Button Classes="secondary" Padding="8,4" Command="{Binding Presets.ToggleSaveBoxCommand}"
+                            ToolTip.Tip="Salvar parâmetros atuais como nova predefinição pessoal">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <PathIcon Data="{StaticResource IconSave}" Width="12" Height="12" />
+                            <TextBlock Text="Salvar Preset" FontSize="11" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 3. WORKSPACE PRINCIPAL (FILA ESQUERDA + VISUALIZADOR/TIMELINE + GRIDSPLITTER + INSPETOR DIREITO) -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,4,390" DragDrop.AllowDrop="True">
+
+            <!-- 3A. PAINEL ESQUERDO RETRÁTIL: FILA DE LOTE -->
+            <Border Grid.Column="0" Width="290"
+                    IsVisible="{Binding Queue.IsQueuePanelVisible}"
+                    Background="{StaticResource BgSurface}"
+                    BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,1,0">
+                <Grid RowDefinitions="Auto,Auto,*,Auto">
+                    <Border Grid.Row="0" Padding="12,10" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <PathIcon Data="{StaticResource IconQueue}" Width="14" Height="14" Foreground="{StaticResource AccentCyan}" />
+                                <TextBlock Text="FILA DE LOTE" FontSize="11" FontWeight="Bold" LetterSpacing="0.7" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Classes="icon-btn" Command="{Binding Queue.ToggleQueuePanelCommand}" ToolTip.Tip="Fechar painel">
+                                <PathIcon Data="{StaticResource IconClose}" Width="12" Height="12" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Ações da Fila -->
+                    <WrapPanel Grid.Row="1" Margin="10,8" Orientation="Horizontal">
+                        <Button Classes="secondary" Padding="8,4" Margin="0,0,6,6" Click="OnOpenFileClick" IsEnabled="{Binding !IsProcessing}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Data="{StaticResource IconPlus}" Width="11" Height="11" />
+                                <TextBlock Text="Adicionar" FontSize="11" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="secondary" Padding="8,4" Margin="0,0,6,6" Command="{Binding Queue.ApplySettingsToAllCommand}"
+                                IsEnabled="{Binding !IsProcessing}" ToolTip.Tip="Aplica os parâmetros atuais do inspetor a todos os itens na fila">
+                            <TextBlock Text="Aplicar a Todos" FontSize="11" />
+                        </Button>
+                        <Button Classes="secondary" Padding="8,4" Margin="0,0,6,6" Command="{Binding Queue.RetryFailedCommand}"
+                                ToolTip.Tip="Recolocar itens com erro ou cancelados na fila">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <PathIcon Data="{StaticResource IconRefresh}" Width="11" Height="11" />
+                                <TextBlock Text="Retentar" FontSize="11" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="ghost" Padding="8,4" Margin="0,0,0,6" Command="{Binding Queue.ClearCompletedCommand}" Content="Limpar Concluídos" FontSize="11" />
+                    </WrapPanel>
+
+                    <!-- Lista de Itens da Fila -->
+                    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+                        <ItemsControl ItemsSource="{Binding Queue.Items}" Margin="10,4,10,18">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:JobItem">
+                                    <Border Background="{StaticResource BgElevated}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1"
+                                            CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="*,Auto,Auto">
+                                                <Button Grid.Column="0" Classes="ghost" Padding="0" HorizontalContentAlignment="Left" Click="OnQueueItemSelectClick"
+                                                        ToolTip.Tip="Clique para visualizar no editor">
+                                                    <TextBlock Text="{Binding FileName}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                                </Button>
+                                                <Button Grid.Column="1" Classes="icon-btn" Padding="4" IsVisible="{Binding IsCompleted}" Click="OnQueueItemOpenExplorerClick"
+                                                        ToolTip.Tip="Abrir arquivo salvo no Explorer">
+                                                    <PathIcon Data="{StaticResource IconFolderExplorer}" Width="12" Height="12" Foreground="{StaticResource AccentEmerald}" />
+                                                </Button>
+                                                <Button Grid.Column="2" Classes="icon-btn" Padding="4" Click="OnQueueItemRemoveClick" ToolTip.Tip="Remover da fila">
+                                                    <PathIcon Data="{StaticResource IconClose}" Width="11" Height="11" />
+                                                </Button>
+                                            </Grid>
+
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <TextBlock Grid.Column="0" Text="{Binding MediaTypeDisplayPtBr}" FontSize="10" Foreground="{StaticResource AccentCyan}" Margin="0,0,6,0" />
+                                                <TextBlock Grid.Column="1" Text="{Binding OptionsSummary}" FontSize="10" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Grid.Column="2" Text="{Binding StatusDisplayPtBr}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="6,0,0,0" />
+                                            </Grid>
+
+                                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" Height="3" CornerRadius="2"
+                                                         Foreground="{StaticResource AccentPrimary}" Background="{StaticResource BgControl}" />
+
+                                            <TextBlock Text="{Binding ErrorMessage}" FontSize="10" Foreground="{StaticResource AccentRose}" TextWrapping="Wrap"
+                                                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <Border Grid.Row="3" Padding="10,8" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding Queue.CompletedCount, StringFormat=Concluídos: {0}}" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="ghost" Content="Limpar Tudo" FontSize="11" Command="{Binding Queue.ClearAllCommand}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- 3B. CENTRO: VISUALIZADOR V2 + TIMELINE INTERATIVA DE VÍDEO -->
+            <Grid Grid.Column="1" RowDefinitions="*,Auto" Background="{StaticResource CanvasVignetteBrush}" DragDrop.AllowDrop="True">
+                <!-- Visualizador -->
+                <Grid Grid.Row="0" DragDrop.AllowDrop="True">
+                    <controls:ComparisonCanvas Name="MainComparisonCanvas"
+                                               IsVisible="{Binding HasMedia}"
+                                               OriginalBitmap="{Binding Canvas.OriginalBitmap}"
+                                               EnhancedBitmap="{Binding Canvas.EnhancedBitmap}"
+                                               OverlayBitmap="{Binding Canvas.OverlayBitmap}"
+                                               ViewMode="{Binding Canvas.SelectedViewMode}"
+                                               SplitPosition="{Binding Canvas.SplitPosition, Mode=TwoWay}"
+                                               IsFocusPickMode="{Binding Canvas.IsFocusPickMode}"
+                                               IsPeekingOriginal="{Binding Canvas.IsPeekingOriginal}"
+                                               FocusPointPicked="OnCanvasFocusPointPicked" />
+
+                    <!-- Tela Inicial de Estúdio (Arrastar e Soltar + Seleção de Arquivos / Pastas) -->
+                    <Border IsVisible="{Binding !HasMedia}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{StaticResource BgSurface}"
+                            BorderBrush="{StaticResource BorderStrong}" BorderThickness="1"
+                            CornerRadius="16" Padding="46,36" MaxWidth="580"
+                            BoxShadow="0 16 48 #70000000"
+                            DragDrop.AllowDrop="True">
+                        <StackPanel HorizontalAlignment="Center" Spacing="16">
+                            <!-- Halo do Ícone -->
+                            <Border Background="#132238" BorderBrush="#1E3A5F" BorderThickness="1"
+                                    CornerRadius="32" Width="64" Height="64" HorizontalAlignment="Center">
+                                <PathIcon Data="{StaticResource IconSparkles}" Width="28" Height="28" Foreground="{StaticResource AccentCyan}" />
+                            </Border>
+
+                            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                                <TextBlock Text="Arraste fotos, vídeos ou pastas para o Estúdio"
+                                           FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" TextAlignment="Center" />
+                                <TextBlock Text="Solte múltiplos arquivos ou pastas inteiras para montar automaticamente uma fila em lote com aceleração CUDA."
+                                           FontSize="12" Foreground="{StaticResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="440" />
+                            </StackPanel>
+
+                            <!-- Formatos Suportados em Badges -->
+                            <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                                <Border Classes="format-chip" Margin="3"><TextBlock Text="PNG 16-bit" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" /></Border>
+                                <Border Classes="format-chip" Margin="3"><TextBlock Text="JPG" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" /></Border>
+                                <Border Classes="format-chip" Margin="3"><TextBlock Text="WebP" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" /></Border>
+                                <Border Classes="format-chip" Margin="3"><TextBlock Text="AVIF" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" /></Border>
+                                <Border Classes="format-chip" Margin="3"><TextBlock Text="TIFF 16-bit" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" /></Border>
+                                <Border Classes="format-chip" Margin="3"><TextBlock Text="MP4 / MKV" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource AccentAmber}" /></Border>
+                                <Border Classes="format-chip" Margin="3"><TextBlock Text="ProRes" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource AccentAmber}" /></Border>
+                            </WrapPanel>
+
+                            <!-- Ações Principais -->
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+                                <Button Classes="primary" Click="OnOpenFileClick" Padding="20,10">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <PathIcon Data="{StaticResource IconFolderOpen}" Width="15" Height="15" />
+                                        <TextBlock Text="Selecionar Arquivos..." FontSize="13" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="secondary" Click="OnOpenFolderClick" Padding="16,10"
+                                        ToolTip.Tip="Importar todos os arquivos de uma pasta para a fila de lote">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <PathIcon Data="{StaticResource IconQueue}" Width="14" Height="14" />
+                                        <TextBlock Text="Abrir Pasta (Lote)..." FontSize="12" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Atalhos em Teclas Legíveis -->
+                            <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,4,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="6,2" VerticalAlignment="Center">
+                                    <Border Classes="kbd-cap"><TextBlock Text="Espaço" FontSize="10" FontFamily="Consolas, monospace" Foreground="{StaticResource TextPrimary}" /></Border>
+                                    <TextBlock Text="Original" FontSize="10" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="6,2" VerticalAlignment="Center">
+                                    <Border Classes="kbd-cap"><TextBlock Text="1–5" FontSize="10" FontFamily="Consolas, monospace" Foreground="{StaticResource TextPrimary}" /></Border>
+                                    <TextBlock Text="Modos" FontSize="10" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="6,2" VerticalAlignment="Center">
+                                    <Border Classes="kbd-cap"><TextBlock Text="F5" FontSize="10" FontFamily="Consolas, monospace" Foreground="{StaticResource TextPrimary}" /></Border>
+                                    <TextBlock Text="Prévia IA 1:1" FontSize="10" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="6,2" VerticalAlignment="Center">
+                                    <Border Classes="kbd-cap"><TextBlock Text="Ctrl+Z" FontSize="10" FontFamily="Consolas, monospace" Foreground="{StaticResource TextPrimary}" /></Border>
+                                    <TextBlock Text="Desfazer" FontSize="10" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Overlay Visual de Arrastar e Soltar -->
+                    <Border IsVisible="{Binding IsDragOver}"
+                            IsHitTestVisible="False"
+                            Background="#CC0B1628"
+                            BorderBrush="{StaticResource AccentCyan}"
+                            BorderThickness="2"
+                            CornerRadius="12"
+                            Margin="16">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                            <PathIcon Data="{StaticResource IconFolderOpen}" Width="38" Height="38" Foreground="{StaticResource AccentCyan}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Solte fotos, vídeos ou pastas para abrir no Estúdio"
+                                       FontSize="16" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- TIMELINE / SCRUBBER INTERATIVO DE VÍDEO -->
+                <Border Grid.Row="1"
+                        IsVisible="{Binding Timeline.IsVideoLoaded}"
+                        Background="{StaticResource BgSurface}"
+                        BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0"
+                        Padding="14,10">
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <!-- Controles quadro-a-quadro e tempo -->
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                <Button Classes="icon-btn" Command="{Binding Timeline.StepFrameBackwardCommand}" ToolTip.Tip="Voltar 1 quadro">
+                                    <PathIcon Data="{StaticResource IconChevronLeft}" Width="14" Height="14" />
+                                </Button>
+                                <Button Classes="icon-btn" Command="{Binding Timeline.StepFrameForwardCommand}" ToolTip.Tip="Avançar 1 quadro">
+                                    <PathIcon Data="{StaticResource IconChevronRight}" Width="14" Height="14" />
+                                </Button>
+                                <TextBlock Text="{Binding Timeline.CurrentTimeDisplay}" FontFamily="Consolas, monospace" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                <TextBlock Text="/" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="2,0" />
+                                <TextBlock Text="{Binding Timeline.DurationDisplay}" FontFamily="Consolas, monospace" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <!-- Status do Recorte -->
+                            <TextBlock Grid.Column="1" Text="{Binding Timeline.TrimRangeDisplay}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource AccentAmber}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+                            <!-- Marcadores Trim In/Out + Clipes de Prévia -->
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                <Button Classes="secondary" Padding="8,4" Command="{Binding Timeline.SetTrimInAtCurrentCommand}" ToolTip.Tip="Definir início do recorte no quadro atual (Tecla I)">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <PathIcon Data="{StaticResource IconScissors}" Width="11" Height="11" />
+                                        <TextBlock Text="Início [I]" FontSize="11" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="secondary" Padding="8,4" Command="{Binding Timeline.SetTrimOutAtCurrentCommand}" ToolTip.Tip="Definir fim do recorte no quadro atual (Tecla O)">
+                                    <TextBlock Text="Fim [O]" FontSize="11" />
+                                </Button>
+                                <Button Classes="ghost" Padding="6,4" Command="{Binding Timeline.ResetTrimCommand}" ToolTip.Tip="Resetar recorte para o vídeo completo">
+                                    <PathIcon Data="{StaticResource IconReset}" Width="12" Height="12" />
+                                </Button>
+                                <Rectangle Width="1" Height="16" Fill="{StaticResource BorderStrong}" Margin="2,0" />
+                                <Button Classes="secondary" Padding="9,4" Command="{Binding RenderVideoPreview2sCommand}" IsEnabled="{Binding !IsProcessing}"
+                                        ToolTip.Tip="Renderizar clipe de teste rápido de 2 segundos a partir do quadro atual">
+                                    <TextBlock Text="Prévia 2s" FontSize="11" Foreground="{StaticResource AccentAmber}" />
+                                </Button>
+                                <Button Classes="secondary" Padding="9,4" Command="{Binding RenderVideoPreview5sCommand}" IsEnabled="{Binding !IsProcessing}"
+                                        ToolTip.Tip="Renderizar clipe de teste de 5 segundos a partir do quadro atual">
+                                    <TextBlock Text="Prévia 5s" FontSize="11" Foreground="{StaticResource AccentAmber}" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Slider de Navegação de Quadros -->
+                        <Slider Minimum="0" Maximum="{Binding Timeline.SliderMaxSeconds}"
+                                Value="{Binding Timeline.CurrentPositionSeconds}"
+                                IsEnabled="{Binding !IsProcessing}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 3C. DIVISOR REDIMENSIONÁVEL -->
+            <GridSplitter Grid.Column="2" Width="4" ResizeDirection="Columns" Classes="studio-splitter" />
+
+            <!-- 3D. PAINEL LATERAL DIREITO: INSPETOR COM 8 EXPANDERS RECOLHÍVEIS -->
+            <Border Grid.Column="3" MinWidth="320" MaxWidth="540"
+                    Background="{StaticResource BgSurface}"
+                    BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1,0,0,0">
+                <Grid RowDefinitions="Auto,*">
+                    <!-- Cabeçalho do Inspetor -->
+                    <Border Grid.Row="0" Padding="14,9" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <PathIcon Grid.Column="0" Data="{StaticResource IconSliders}" Width="14" Height="14" Foreground="{StaticResource AccentCyan}" Margin="0,0,8,0" />
+                            <TextBlock Grid.Column="1" Text="INSPETOR DE PARÂMETROS" FontSize="11" FontWeight="Bold" LetterSpacing="0.8" VerticalAlignment="Center" />
+                            <Button Grid.Column="2" Classes="ghost" Padding="6,3" Command="{Binding Inspector.ResetAllCommand}"
+                                    IsEnabled="{Binding !IsProcessing}" ToolTip.Tip="Restaurar todos os parâmetros ao padrão">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                    <TextBlock Text="Resetar Tudo" FontSize="10" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Lista rolável de Expanders -->
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+                        <StackPanel IsEnabled="{Binding !IsProcessing}" Margin="12,10,12,24">
+
+                            <!-- 1. AMPLIAÇÃO E MODELO DE IA -->
+                            <Expander Classes="studio-card" IsExpanded="True">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentCyan}" IsVisible="{Binding Inspector.EnableUpscale}" VerticalAlignment="Center" />
+                                            <TextBlock Text="AMPLIAÇÃO E MODELO DE IA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon-btn" Padding="4" Command="{Binding Inspector.ResetUpscaleCommand}" ToolTip.Tip="Resetar seção">
+                                            <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Spacing="8" Margin="0,6,0,0">
+                                    <TextBlock Text="Categoria de Resolução:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                    <ComboBox ItemsSource="{Binding Inspector.AvailableCategories}"
+                                              SelectedItem="{Binding Inspector.SelectedCategoryOption}"
+                                              HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:CategoryOption">
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <TextBlock Text="Modelo de IA:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                    <ComboBox ItemsSource="{Binding Inspector.AvailableModelOptions}"
+                                              SelectedItem="{Binding Inspector.SelectedModelOption}"
+                                              HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ModelOption">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ToolTip.Tip="{Binding InstallStatusTooltip}">
+                                                    <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{StaticResource AccentEmerald}"
+                                                             IsVisible="{Binding IsInstalled}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                                    <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{StaticResource AccentAmber}"
+                                                             IsVisible="{Binding !IsInstalled}" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="12"
+                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <Border Grid.Column="2" Background="#1B283C" CornerRadius="4" Padding="5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding ShortScaleBadge}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" />
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Ativar Ampliação / Restauração IA:" FontSize="12" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableUpscale}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !IsVideo}">
+                                        <TextBlock Grid.Column="0" Text="Alfa Neural + Pre-Bleed RGBA (PNG):" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"
+                                                   ToolTip.Tip="Preenche RGB em pixels transparentes (anti-halo), recorta bbox opaca (64px) e amplia silhueta alfa com FDAT-M." />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.RgbaPreBleedTransparent}" />
+                                    </Grid>
+
+                                    <Border IsVisible="{Binding Inspector.IsNeuralAlphaActive}"
+                                            Background="#122136"
+                                            BorderBrush="#2563EB" BorderThickness="1"
+                                            CornerRadius="6" Padding="8,5">
+                                        <TextBlock Text="{Binding Inspector.NeuralAlphaStatusBadge}"
+                                                   FontSize="10" FontWeight="SemiBold"
+                                                   FontFamily="Consolas, monospace"
+                                                   Foreground="{StaticResource AccentCyan}"
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 2. DESEMBAÇAMENTO (DE-HAZE) -->
+                            <Expander Classes="studio-card" IsExpanded="False">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="#38BDF8" IsVisible="{Binding Inspector.EnableDeHaze}" VerticalAlignment="Center" />
+                                            <TextBlock Text="DESEMBAÇAMENTO (DE-HAZE)" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon-btn" Padding="4" Command="{Binding Inspector.ResetDeHazeCommand}" ToolTip.Tip="Resetar seção">
+                                            <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Spacing="8" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Ativar Remoção de Névoa (Filtro Guiado):" FontSize="11" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableDeHaze}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableDeHaze}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Intensidade:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.DeHazeStrength, StringFormat={}{0:0.00}}" Foreground="{StaticResource AccentCyan}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.DeHazeStrength}" helpers:SliderResetHelper.DefaultValue="0.45" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 3. NITIDEZ, CLAREZA E RUÍDO -->
+                            <Expander Classes="studio-card" IsExpanded="True">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentViolet}" IsVisible="{Binding Inspector.IsDetailActive}" VerticalAlignment="Center" />
+                                            <TextBlock Text="NITIDEZ, CLAREZA E RUÍDO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentViolet}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon-btn" Padding="4" Command="{Binding Inspector.ResetDetailCommand}" ToolTip.Tip="Resetar seção">
+                                            <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Spacing="6" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Redução de Ruído Bilateral:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.DenoiseStrength, StringFormat={}{0:0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="0.0" Maximum="0.5" Value="{Binding Inspector.DenoiseStrength}" helpers:SliderResetHelper.DefaultValue="0.08" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Nitidez Anti-Halo (Luminância):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.SharpenStrength, StringFormat={}{0:0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.SharpenStrength}" helpers:SliderResetHelper.DefaultValue="0.30" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Microcontraste / Clareza:" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableClarity}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableClarity}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Intensidade da Clareza:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.ClarityStrength, StringFormat={}{0:0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="0.6" Value="{Binding Inspector.ClarityStrength}" helpers:SliderResetHelper.DefaultValue="0.0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 4. COR, BALANÇO DE BRANCO E TONS -->
+                            <Expander Classes="studio-card" IsExpanded="False">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentPink}" IsVisible="{Binding Inspector.IsColorActive}" VerticalAlignment="Center" />
+                                            <TextBlock Text="COR, BALANÇO DE BRANCO E TONS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentPink}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon-btn" Padding="4" Command="{Binding Inspector.ResetColorCommand}" ToolTip.Tip="Resetar seção">
+                                            <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Spacing="6" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Correção de Cor (CLAHE):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.ColorStrength, StringFormat={}{0:0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="0.0" Maximum="0.6" Value="{Binding Inspector.ColorStrength}" helpers:SliderResetHelper.DefaultValue="0.22" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Mapeamento de Tons (Drago):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.TonemapStrength, StringFormat={}{0:0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="0.0" Maximum="0.4" Value="{Binding Inspector.TonemapStrength}" helpers:SliderResetHelper.DefaultValue="0.08" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Balanço de Branco:" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableWhiteBalance}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableWhiteBalance}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Temperatura:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.Temperature, StringFormat={}{0:+0.00;-0.00;0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="-1.0" Maximum="1.0" Value="{Binding Inspector.Temperature}" helpers:SliderResetHelper.DefaultValue="0.0" />
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Matiz:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.Tint, StringFormat={}{0:+0.00;-0.00;0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="-1.0" Maximum="1.0" Value="{Binding Inspector.Tint}" helpers:SliderResetHelper.DefaultValue="0.0" />
+                                    </StackPanel>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Contraste:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.Contrast, StringFormat={}{0:0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="0.7" Maximum="1.5" Value="{Binding Inspector.Contrast}" helpers:SliderResetHelper.DefaultValue="1.08" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Saturação:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.Saturation, StringFormat={}{0:0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="0.0" Maximum="1.6" Value="{Binding Inspector.Saturation}" helpers:SliderResetHelper.DefaultValue="1.04" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Vibração (Protege Neutros):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.Vibrance, StringFormat={}{0:+0.00;-0.00;0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="-0.5" Maximum="0.8" Value="{Binding Inspector.Vibrance}" helpers:SliderResetHelper.DefaultValue="0.0" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Gama (Exposição):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.Gamma, StringFormat={}{0:0.00}}" />
+                                    </Grid>
+                                    <Slider Minimum="0.7" Maximum="1.4" Value="{Binding Inspector.Gamma}" helpers:SliderResetHelper.DefaultValue="1.0" />
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 5. RETRATO, FOCO NO SUJEITO E BOKEH ÓPTICO -->
+                            <Expander Classes="studio-card" IsExpanded="False">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentEmerald}" IsVisible="{Binding Inspector.IsPortraitActive}" VerticalAlignment="Center" />
+                                            <TextBlock Text="RETRATO, SUJEITO E BOKEH ÓPTICO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentEmerald}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon-btn" Padding="4" Command="{Binding Inspector.ResetPortraitCommand}" ToolTip.Tip="Resetar seção">
+                                            <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Spacing="6" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Restauração Facial (YuNet + GFPGAN):" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableFaceRestore}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableFaceRestore}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Força da Restauração:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.FaceRestoreStrength, StringFormat={}{0:0.00}}" Foreground="{StaticResource AccentEmerald}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.FaceRestoreStrength}" helpers:SliderResetHelper.DefaultValue="0.65" />
+                                    </StackPanel>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Bokeh Óptico (Depth Anything V2):" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableDepthDof}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableDepthDof}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Intensidade do Bokeh:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.DepthDofStrength, StringFormat={}{0:0.00}}" Foreground="{StaticResource AccentEmerald}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.DepthDofStrength}" helpers:SliderResetHelper.DefaultValue="0.30" />
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Plano de Foco:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.FocusDepth, StringFormat={}{0:0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.FocusDepth}" helpers:SliderResetHelper.DefaultValue="0.50" />
+
+                                        <ToggleButton Content="Escolher Foco na Foto (ou Ctrl+Clique)"
+                                                      IsChecked="{Binding Canvas.IsFocusPickMode}"
+                                                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="11" Padding="8,5" />
+                                    </StackPanel>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Foco no Sujeito (RMBG 1.4):" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableSubjectFocus}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableSubjectFocus}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Nitidez no Sujeito:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.SubjectFocusStrength, StringFormat={}{0:0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.SubjectFocusStrength}" helpers:SliderResetHelper.DefaultValue="0.50" />
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Desfoque de Fundo:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.BackgroundBlurStrength, StringFormat={}{0:0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.BackgroundBlurStrength}" helpers:SliderResetHelper.DefaultValue="0.25" />
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Dessaturação de Fundo:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.BackgroundDesat, StringFormat={}{0:0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="1.0" Value="{Binding Inspector.BackgroundDesat}" helpers:SliderResetHelper.DefaultValue="0.10" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 6. ACABAMENTO (GRÃO E VINHETA) -->
+                            <Expander Classes="studio-card" IsExpanded="False">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{StaticResource TextPrimary}" IsVisible="{Binding Inspector.IsFinishingActive}" VerticalAlignment="Center" />
+                                            <TextBlock Text="ACABAMENTO (GRÃO E VINHETA)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon-btn" Padding="4" Command="{Binding Inspector.ResetFinishingCommand}" ToolTip.Tip="Resetar seção">
+                                            <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Spacing="6" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Grão Cinematográfico:" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableFilmGrain}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableFilmGrain}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Intensidade do Grão:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.FilmGrainStrength, StringFormat={}{0:0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="0.4" Value="{Binding Inspector.FilmGrainStrength}" helpers:SliderResetHelper.DefaultValue="0.08" />
+                                    </StackPanel>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Vinheta Óptica:" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableVignette}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding Inspector.EnableVignette}" Spacing="4">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Intensidade da Vinheta:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                            <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.VignetteStrength, StringFormat={}{0:0.00}}" />
+                                        </Grid>
+                                        <Slider Minimum="0.0" Maximum="0.5" Value="{Binding Inspector.VignetteStrength}" helpers:SliderResetHelper.DefaultValue="0.15" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 7. EXPORTAÇÃO DE IMAGEM (FOTOS) -->
+                            <Expander Classes="studio-card" IsExpanded="False" IsVisible="{Binding !IsVideo}">
+                                <Expander.Header>
+                                    <TextBlock Text="EXPORTAÇÃO DE IMAGEM (EXIF / 16-BIT)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" VerticalAlignment="Center" />
+                                </Expander.Header>
+                                <StackPanel Spacing="8" Margin="0,6,0,0">
+                                    <TextBlock Text="Formato de Saída:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                    <ComboBox ItemsSource="{Binding Inspector.AvailableExportFormats}"
+                                              SelectedItem="{Binding Inspector.SelectedExportFormatOption}"
+                                              HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:ExportFormatOption">
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Qualidade (JPEG / WebP / AVIF):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.ExportQuality, StringFormat={}{0}%}" Foreground="{StaticResource AccentCyan}" />
+                                    </Grid>
+                                    <Slider Minimum="60" Maximum="100" Value="{Binding Inspector.ExportQuality}" IsSnapToTickEnabled="True" TickFrequency="1" helpers:SliderResetHelper.DefaultValue="95" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Preservar Metadados (EXIF / ICC):" FontSize="11" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.PreserveMetadata}" />
+                                    </Grid>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Preservar Transparência (Alpha):" FontSize="11" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.PreserveAlpha}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- 8. VÍDEO, RIFE CUDA E NVENC BLACKWELL -->
+                            <Expander Classes="studio-card" IsExpanded="True" IsVisible="{Binding IsVideo}">
+                                <Expander.Header>
+                                    <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentAmber}" IsVisible="{Binding Inspector.IsVideoEnhancementsActive}" VerticalAlignment="Center" />
+                                            <TextBlock Text="VÍDEO, RIFE CUDA E NVENC BLACKWELL" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentAmber}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="icon-btn" Padding="4" Command="{Binding Inspector.ResetVideoCommand}" ToolTip.Tip="Resetar seção">
+                                            <PathIcon Data="{StaticResource IconReset}" Width="11" Height="11" />
+                                        </Button>
+                                    </Grid>
+                                </Expander.Header>
+                                <StackPanel Spacing="8" Margin="0,6,0,0">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Interpolar Quadros (RIFE v4.26 CUDA):" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.InterpolateFps}" />
+                                    </Grid>
+
+                                    <StackPanel IsVisible="{Binding Inspector.InterpolateFps}" Spacing="6">
+                                        <TextBlock Text="Taxa de Quadros de Destino:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <ComboBox ItemsSource="{Binding Inspector.AvailableFpsOptions}"
+                                                  SelectedItem="{Binding Inspector.SelectedFpsOption}"
+                                                  HorizontalAlignment="Stretch">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:FpsOption">
+                                                    <TextBlock Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Grid.Column="0" Text="Detecção de Corte de Cena (Anti-Ghosting):" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                            <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableSceneCutDetection}" />
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Suavização Temporal Anti-Flicker:" FontSize="11" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.EnableTemporalSmoothing}" />
+                                    </Grid>
+
+                                    <TextBlock Text="Codificador de Vídeo:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                    <ComboBox ItemsSource="{Binding Inspector.AvailableCodecs}"
+                                              SelectedItem="{Binding Inspector.SelectedCodecOption}"
+                                              HorizontalAlignment="Stretch">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:CodecOption">
+                                                <TextBlock Text="{Binding Label}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Qualidade CRF/CQ (Menor = Melhor):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                        <TextBlock Grid.Column="1" Classes="value-readout" Text="{Binding Inspector.Crf}" Foreground="{StaticResource AccentAmber}" />
+                                    </Grid>
+                                    <Slider Minimum="12" Maximum="28" Value="{Binding Inspector.Crf}" IsSnapToTickEnabled="True" TickFrequency="1" helpers:SliderResetHelper.DefaultValue="17" />
+
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Text="Preservar Áudio Original:" FontSize="11" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding Inspector.PreserveAudio}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 4. BARRA INFERIOR DE EXECUÇÃO E TELEMETRIA -->
+        <Border Grid.Row="3" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="14,10">
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Command="{Binding StartProcessingCommand}" IsEnabled="{Binding CanStartProcessing}" Padding="18,9">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <PathIcon Data="{StaticResource IconPlay}" Width="13" Height="13" />
+                            <TextBlock Text="Processar Mídia / Fila" FontSize="12" FontWeight="Bold" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="secondary" Command="{Binding Queue.TogglePauseCommand}" IsVisible="{Binding IsProcessing}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconPause}" Width="12" Height="12" />
+                            <TextBlock Text="{Binding Queue.PauseButtonLabel}" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="danger" Command="{Binding CancelProcessingCommand}" IsVisible="{Binding IsProcessing}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconStop}" Width="12" Height="12" />
+                            <TextBlock Text="Cancelar" FontSize="12" FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Classes="secondary" Command="{Binding ToggleLogsCommand}" ToolTip.Tip="Exibir ou ocultar o console de diagnóstico">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource IconTerminal}" Width="13" Height="13" />
+                            <TextBlock Text="Registros" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Progresso e Estágio -->
+                <StackPanel Grid.Column="1" Margin="18,0" VerticalAlignment="Center" Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="{Binding Telemetry.StatusMessage}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{Binding Telemetry.CurrentStageName}" FontSize="11" Foreground="{StaticResource TextSecondary}" Margin="12,0,0,0" />
+                    </Grid>
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Telemetry.ProgressPercentage}" Height="5" CornerRadius="3"
+                                 Foreground="{StaticResource AccentPrimary}" Background="{StaticResource BgControl}" />
+                </StackPanel>
+
+                <!-- Métricas de Velocidade em Pills -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Border Classes="metric-pill">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="FPS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Telemetry.ProcessingFpsText}" Classes="value-readout" Foreground="{StaticResource AccentEmerald}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="metric-pill">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="TEMPO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Telemetry.ElapsedTimeText}" Classes="value-readout" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="metric-pill">
+                        <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="ETA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Telemetry.EtaText}" Classes="value-readout" Foreground="{StaticResource AccentCyan}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 5. CONSOLE DE DIAGNÓSTICO RETRÁTIL -->
+        <Border Grid.Row="4" Background="#0A0B0E" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0"
+                Height="155" IsVisible="{Binding IsLogExpanded}" Padding="14,8">
+            <Grid RowDefinitions="Auto,*">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                    <TextBlock Grid.Column="0" Text="CONSOLE DE DIAGNÓSTICO E TELEMETRIA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" />
+                    <Button Grid.Column="1" Classes="ghost" Content="Fechar" FontSize="11" Padding="8,2" Command="{Binding ToggleLogsCommand}" />
+                </Grid>
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding LogMessages}" Margin="0,0,0,10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="diag:LogMessage">
+                                <TextBlock Text="{Binding Formatted}" FontSize="11" FontFamily="Consolas, monospace" Foreground="#D1D5DB" Margin="0,1" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+    </Grid>
+</Window>

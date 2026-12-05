@@ -1,0 +1,139 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DanzudoEnhancer.UI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="620" d:DesignHeight="640"
+        x:Class="DanzudoEnhancer.UI.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="Configurações — DanzudoEnhancer"
+        Icon="/Assets/danzudo-enhancer.ico"
+        Width="620" Height="640"
+        MinWidth="540" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBase}"
+        Foreground="{StaticResource TextPrimary}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Cabeçalho -->
+        <Border Grid.Row="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="18,14">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <PathIcon Data="{StaticResource IconSettings}" Width="18" Height="18" Foreground="{StaticResource AccentCyan}" />
+                <StackPanel>
+                    <TextBlock Text="CONFIGURAÇÕES DO ESTÚDIO" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="Preferências de GPU RTX, cache de VRAM, diretórios e nomeação de saída" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Corpo -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False">
+            <StackPanel Spacing="12" Margin="18,16,18,24">
+                <!-- GPU e Inferência CUDA -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="HARDWARE E INFERÊNCIA CUDA (RTX)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentEmerald}" />
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Limite de Orçamento de VRAM:" FontSize="12" Foreground="{StaticResource TextSecondary}" />
+                            <TextBlock Grid.Column="1" Text="{Binding MaxVramBudgetGb, StringFormat={}{0:0.0} GB}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentEmerald}" />
+                        </Grid>
+                        <Slider Minimum="4" Maximum="12" Value="{Binding MaxVramBudgetGb}" TickFrequency="0.5" IsSnapToTickEnabled="True" />
+
+                        <Grid ColumnDefinitions="*,12,*">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Precisão Numérica (Blackwell):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                <ComboBox ItemsSource="{Binding PrecisionOptions}" SelectedItem="{Binding PrecisionMode}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock Text="Tamanho Padrão de Tile (px):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                <ComboBox ItemsSource="{Binding TileSizeOptions}" SelectedItem="{Binding DefaultTileSize}" HorizontalAlignment="Stretch" />
+                                <TextBlock Text="0 = Automático (sem emendas ≤1024px; tile 512px >1024px)" FontSize="10" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Classes="secondary" Command="{Binding UnloadVramModelsCommand}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" />
+                                <TextBlock Text="Liberar Cache de Modelos na VRAM Agora" FontSize="11" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Saída e Nomeação -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="DIRETÓRIO DE SAÍDA E MODELO DE NOMEAÇÃO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentCyan}" />
+
+                        <TextBlock Text="Subpasta Padrão (quando diretório personalizado estiver vazio):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                        <TextBox Text="{Binding DefaultOutputSubfolder}" PlaceholderText="output" />
+
+                        <TextBlock Text="Pasta de Saída Personalizada (Opcional):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                        <Grid ColumnDefinitions="*,8,Auto">
+                            <TextBox Grid.Column="0" Text="{Binding CustomOutputDirectory}" PlaceholderText="Deixe em branco para salvar ao lado da mídia original" />
+                            <Button Grid.Column="2" Classes="secondary" Content="Escolher..." Click="OnBrowseFolderClick" />
+                        </Grid>
+
+                        <TextBlock Text="Template de Nomeação (Tokens: {name}, {scale}, {model}, {codec}, {date}):" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                        <TextBox Text="{Binding OutputNamingTemplate}" />
+
+                        <Border Background="{StaticResource BgBase}" CornerRadius="5" Padding="10,6" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="Exemplo:" FontSize="11" Foreground="{StaticResource TextMuted}" />
+                                <TextBlock Text="{Binding NamingPreviewText}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentCyan}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Vídeo e Comportamento da Fila -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="VÍDEO E COMPORTAMENTO DA FILA DE LOTE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentAmber}" />
+
+                        <Grid ColumnDefinitions="*,12,*">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Codec de Vídeo Padrão:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                <ComboBox ItemsSource="{Binding CodecOptions}" SelectedItem="{Binding DefaultVideoCodec}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="Qualidade CRF/CQ Padrão:" FontSize="11" Foreground="{StaticResource TextSecondary}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding DefaultCrf}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentAmber}" />
+                                </Grid>
+                                <Slider Minimum="12" Maximum="28" Value="{Binding DefaultCrf}" TickFrequency="1" IsSnapToTickEnabled="True" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Pausar fila automaticamente se algum item falhar:" FontSize="12" VerticalAlignment="Center" />
+                            <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding AutoPauseQueueOnError}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Abrir pasta de saída no Explorer ao concluir:" FontSize="12" VerticalAlignment="Center" />
+                            <ToggleSwitch Grid.Column="1" Classes="studio-toggle" IsChecked="{Binding OpenFolderOnComplete}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding StatusFeedback}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentEmerald}"
+                           IsVisible="{Binding StatusFeedback, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Rodapé -->
+        <Border Grid.Row="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="18,12">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Grid.Column="0" Classes="ghost" Content="Restaurar Padrões" Command="{Binding RestoreDefaultsCommand}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="secondary" Content="Fechar" Click="OnCloseClick" />
+                    <Button Classes="primary" Content="Salvar Configurações" Command="{Binding SaveSettingsCommand}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
